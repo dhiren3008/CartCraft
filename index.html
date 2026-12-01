@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CartCraft — Smart Shopping Cart &amp; Order Management</title>
+
+  <!-- Phase 2 Stylesheets (ordered by specificity & cascade) -->
+  <link rel="stylesheet" href="css/variable.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <!-- Phase 3 Entry Point -->
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- Keyboard Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ==================== SITE HEADER ==================== -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#shop-section" class="brand" id="brand-logo" aria-label="CartCraft Home">
+        <span class="brand__icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">CartCraft</span>
+          <span class="brand__tagline">Smart Storefront</span>
+        </span>
+      </a>
+
+      <!-- View Switcher Tabs -->
+      <nav class="primary-nav" aria-label="Primary store navigation">
+        <div class="nav-tabs" role="tablist" aria-label="Store views">
+          <button
+            type="button"
+            class="nav-tab is-active"
+            id="tab-shop"
+            role="tab"
+            aria-selected="true"
+            aria-controls="shop-section"
+            tabindex="0"
+            data-view="shop"
+          >
+            Shop
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            id="tab-orders"
+            role="tab"
+            aria-selected="false"
+            aria-controls="orders-section"
+            tabindex="-1"
+            data-view="orders"
+          >
+            Order History
+            <span class="badge badge--neutral" id="orders-count-badge" data-orders-count="0">0</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Cart Drawer Trigger -->
+      <button
+        type="button"
+        class="cart-toggle-btn"
+        id="cart-toggle-btn"
+        aria-label="Open shopping cart"
+        aria-expanded="false"
+        aria-controls="cart-drawer"
+        data-action="open-cart"
+      >
+        <svg class="cart-toggle-btn__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span class="cart-toggle-btn__label">Cart</span>
+        <span class="cart-badge" id="cart-count-badge" data-cart-count="0">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== PROMO OFFERS STRIP ==================== -->
+  <section class="promo-strip" aria-label="Store promotions and offers">
+    <div class="container">
+      <ul class="promo-list">
+        <li class="promo-item">
+          <span class="promo-tag">SAVE 10%</span>
+          <span>10% off on orders &ge; &#8377;1,000</span>
+        </li>
+        <li class="promo-item">
+          <span class="promo-tag">SAVE 15%</span>
+          <span>15% off on orders &ge; &#8377;2,500</span>
+        </li>
+        <li class="promo-item">
+          <span class="promo-tag">FREE SHIP</span>
+          <span>Free delivery &ge; &#8377;500 (&#8377;49 below &#8377;500)</span>
+        </li>
+        <li class="promo-item">
+          <span class="promo-tag promo-tag--accent">COUPON</span>
+          <span>Code <code class="promo-code">WELCOME100</code> for extra &#8377;100 off &ge; &#8377;1,500</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="main-content" class="main-container">
+    <div class="container">
+
+      <!-- ---------- SHOP SECTION ---------- -->
+      <section
+        id="shop-section"
+        class="view-section is-active"
+        role="tabpanel"
+        aria-labelledby="tab-shop"
+        data-view-panel="shop"
+      >
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Explore Products</h1>
+            <p class="section-subtitle">Curated essentials with automatic tier discounts at checkout.</p>
+          </div>
+          <p class="results-summary" id="results-count" aria-live="polite">Showing 0 products</p>
+        </div>
+
+        <!-- Quick Category Pills (synced dynamically by js/ui/renderProducts.js) -->
+        <div class="category-chips" id="category-chips" role="group" aria-label="Filter by category">
+          <button type="button" class="category-chip is-active" data-category-chip="all" aria-pressed="true">
+            <span>All</span>
+            <span class="category-chip__count" data-chip-count="all">0</span>
+          </button>
+          <button type="button" class="category-chip" data-category-chip="electronics" aria-pressed="false">
+            <span>Electronics</span>
+            <span class="category-chip__count" data-chip-count="electronics">0</span>
+          </button>
+          <button type="button" class="category-chip" data-category-chip="audio" aria-pressed="false">
+            <span>Audio</span>
+            <span class="category-chip__count" data-chip-count="audio">0</span>
+          </button>
+          <button type="button" class="category-chip" data-category-chip="accessories" aria-pressed="false">
+            <span>Accessories</span>
+            <span class="category-chip__count" data-chip-count="accessories">0</span>
+          </button>
+          <button type="button" class="category-chip" data-category-chip="home-desk" aria-pressed="false">
+            <span>Home &amp; Desk</span>
+            <span class="category-chip__count" data-chip-count="home-desk">0</span>
+          </button>
+        </div>
+
+        <!-- Filter & Sort Controls -->
+        <form id="product-filters-form" class="filter-bar" role="search" aria-label="Filter and sort products">
+          <div class="filter-group filter-group--search">
+            <label for="search-input" class="form-label">Search</label>
+            <div class="search-input-wrap">
+              <svg class="search-input-wrap__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                name="search"
+                class="form-control form-control--search"
+                placeholder="Search products or categories..."
+                autocomplete="off"
+                data-filter="search"
+              >
+              <button
+                type="button"
+                id="search-clear-btn"
+                class="search-clear-btn"
+                aria-label="Clear search"
+                data-action="clear-search"
+                hidden
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label for="price-range-filter" class="form-label">Price Range</label>
+            <select id="price-range-filter" name="priceRange" class="form-control" data-filter="priceRange">
+              <option value="all">All Prices</option>
+              <option value="0-499">Under &#8377;500</option>
+              <option value="500-1499">&#8377;500 &ndash; &#8377;1,499</option>
+              <option value="1500-2999">&#8377;1,500 &ndash; &#8377;2,999</option>
+              <option value="3000-plus">&#8377;3,000 &amp; Above</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="sort-select" class="form-label">Sort By</label>
+            <select id="sort-select" name="sort" class="form-control" data-filter="sort">
+              <option value="default">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+
+          <div class="filter-group filter-group--actions">
+            <button
+              type="button"
+              id="reset-filters-btn"
+              class="btn btn--secondary"
+              data-action="reset-filters"
+              disabled
+            >
+              Reset Filters
+            </button>
+          </div>
+        </form>
+
+        <!-- Product Grid (rendered dynamically by js/ui/renderProducts.js) -->
+        <div id="product-grid" class="product-grid" aria-label="Product catalog"></div>
+
+        <!-- No Products Found Empty State (hidden by default) -->
+        <div id="products-empty-state" class="empty-state" role="status" hidden>
+          <div class="empty-state__icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h2 class="empty-state__title">No products found</h2>
+          <p class="empty-state__text">No items match your current search or filter selection.</p>
+          <button type="button" class="btn btn--secondary" data-action="reset-filters">
+            Clear All Filters
+          </button>
+        </div>
+      </section>
+
+      <!-- ---------- ORDER HISTORY SECTION ---------- -->
+      <section
+        id="orders-section"
+        class="view-section"
+        role="tabpanel"
+        aria-labelledby="tab-orders"
+        data-view-panel="orders"
+        hidden
+      >
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Order History</h1>
+            <p class="section-subtitle">Track placed orders and inspect itemized billing details.</p>
+          </div>
+        </div>
+
+        <!-- Empty State (JS toggles hidden when orders exist) -->
+        <div id="orders-empty-state" class="empty-state" role="status" hidden>
+          <div class="empty-state__icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+          </div>
+          <h2 class="empty-state__title">No orders placed yet</h2>
+          <p class="empty-state__text">Once you complete a checkout, your order summary will appear here.</p>
+          <button type="button" class="btn btn--primary" data-action="go-to-shop">
+            Browse Products
+          </button>
+        </div>
+
+        <!-- Order Cards List (rendered dynamically by js/ui/renderOrders.js) -->
+        <div id="orders-list" class="orders-list" aria-label="Placed orders" hidden></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">&copy; 2026 CartCraft Storefront. Built with Semantic HTML5, CSS Grid/Flexbox &amp; Vanilla JS.</p>
+      <p class="footer-note">Prices in INR (&#8377;). Free delivery on orders &#8377;500+.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== SHOPPING CART DRAWER ==================== -->
+  <div class="drawer-backdrop" id="cart-backdrop" hidden></div>
+  <aside
+    id="cart-drawer"
+    class="cart-drawer"
+    aria-label="Shopping cart"
+    aria-hidden="true"
+    tabindex="-1"
+    hidden
+  >
+    <div class="cart-drawer__header">
+      <div class="cart-drawer__title-group">
+        <h2 class="cart-drawer__title">Your Cart</h2>
+        <span class="badge badge--primary" id="cart-drawer-count">0 items</span>
+      </div>
+      <div class="cart-drawer__header-actions">
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          id="clear-cart-btn"
+          data-action="clear-cart"
+        >
+          Clear All
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          id="close-cart-btn"
+          aria-label="Close shopping cart"
+          data-action="close-cart"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="cart-drawer__body">
+      <!-- Empty Cart State (JS toggles hidden when cart has items) -->
+      <div id="cart-empty-state" class="empty-state empty-state--compact" role="status" hidden>
+        <div class="empty-state__icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+        </div>
+        <h3 class="empty-state__title">Your cart is empty</h3>
+        <p class="empty-state__text">Add products from the shop to unlock tier discounts.</p>
+        <button type="button" class="btn btn--primary btn--sm" data-action="close-cart">
+          Browse Products
+        </button>
+      </div>
+
+      <!-- Cart Item List (rendered dynamically by js/ui/renderCart.js) -->
+      <ul id="cart-items-list" class="cart-items-list" aria-label="Items in your cart" hidden></ul>
+    </div>
+
+    <div class="cart-drawer__footer" id="cart-summary-footer">
+      <!-- Coupon Form -->
+      <form id="coupon-form" class="coupon-form" novalidate>
+        <label for="coupon-input" class="sr-only">Coupon code</label>
+        <div class="coupon-form__row">
+          <input
+            type="text"
+            id="coupon-input"
+            name="couponCode"
+            class="form-control"
+            placeholder="Promo code (e.g. WELCOME100)"
+            autocomplete="off"
+          >
+          <button type="submit" id="apply-coupon-btn" class="btn btn--secondary">
+            Apply
+          </button>
+        </div>
+        <p id="coupon-feedback" class="form-feedback" aria-live="polite"></p>
+      </form>
+
+      <!-- Billing Breakdown -->
+      <dl class="billing-summary" id="billing-summary">
+        <div class="billing-row">
+          <dt>Subtotal</dt>
+          <dd id="bill-subtotal">&#8377;0</dd>
+        </div>
+        <div class="billing-row billing-row--discount">
+          <dt>Tier Discount <span class="billing-note" id="bill-discount-label"></span></dt>
+          <dd id="bill-discount">&#8377;0</dd>
+        </div>
+        <div class="billing-row billing-row--discount">
+          <dt>Coupon Discount</dt>
+          <dd id="bill-coupon-discount">&#8377;0</dd>
+        </div>
+        <div class="billing-row">
+          <dt>Delivery Charge</dt>
+          <dd id="bill-delivery">&#8377;0</dd>
+        </div>
+        <div class="billing-row billing-row--total">
+          <dt>Final Payable Amount</dt>
+          <dd id="bill-total">&#8377;0</dd>
+        </div>
+      </dl>
+
+      <button
+        type="button"
+        id="proceed-checkout-btn"
+        class="btn btn--primary btn--full btn--lg"
+        data-action="open-checkout"
+      >
+        Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== CHECKOUT MODAL ==================== -->
+  <div
+    class="modal-overlay"
+    id="checkout-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="checkout-modal-title"
+    hidden
+  >
+    <div class="modal modal--lg">
+      <div class="modal__header">
+        <div>
+          <h2 class="modal__title" id="checkout-modal-title">Checkout Details</h2>
+          <p class="modal__subtitle">Complete your delivery and payment details to place the order.</p>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Close checkout modal"
+          data-action="close-modal"
+          data-modal-target="checkout-modal"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="checkout-form" class="checkout-form" novalidate>
+        <div class="modal__body">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="checkout-name" class="form-label">
+                Full Name <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="checkout-name"
+                name="fullName"
+                class="form-control"
+                placeholder="e.g. Aarav Sharma"
+                autocomplete="name"
+                required
+                aria-describedby="error-fullName"
+              >
+              <p class="field-error" id="error-fullName" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="checkout-email" class="form-label">
+                Email Address <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="email"
+                id="checkout-email"
+                name="email"
+                class="form-control"
+                placeholder="e.g. aarav@example.com"
+                autocomplete="email"
+                required
+                aria-describedby="error-email"
+              >
+              <p class="field-error" id="error-email" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="checkout-phone" class="form-label">
+                Mobile Number <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="tel"
+                id="checkout-phone"
+                name="phone"
+                class="form-control"
+                placeholder="10-digit mobile number"
+                inputmode="numeric"
+                maxlength="10"
+                autocomplete="tel"
+                required
+                aria-describedby="error-phone"
+              >
+              <p class="field-error" id="error-phone" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="checkout-pincode" class="form-label">
+                PIN Code <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="checkout-pincode"
+                name="pincode"
+                class="form-control"
+                placeholder="6-digit PIN code"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="postal-code"
+                required
+                aria-describedby="error-pincode"
+              >
+              <p class="field-error" id="error-pincode" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field form-field--full">
+              <label for="checkout-address" class="form-label">
+                Delivery Address <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="checkout-address"
+                name="address"
+                class="form-control"
+                rows="3"
+                placeholder="Flat/House No., Building, Street, Landmark, City"
+                autocomplete="street-address"
+                required
+                aria-describedby="error-address"
+              ></textarea>
+              <p class="field-error" id="error-address" aria-live="polite"></p>
+            </div>
+
+            <fieldset class="form-fieldset form-field--full" aria-describedby="error-paymentMethod">
+              <legend class="form-label">
+                Payment Method <span class="required-mark" aria-hidden="true">*</span>
+              </legend>
+              <div class="payment-options">
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="upi" checked>
+                  <span class="payment-option__content">
+                    <span class="payment-option__title">UPI</span>
+                    <span class="payment-option__desc">GPay, PhonePe, Paytm</span>
+                  </span>
+                </label>
+
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="card">
+                  <span class="payment-option__content">
+                    <span class="payment-option__title">Credit / Debit Card</span>
+                    <span class="payment-option__desc">Visa, Mastercard, RuPay</span>
+                  </span>
+                </label>
+
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="cod">
+                  <span class="payment-option__content">
+                    <span class="payment-option__title">Cash on Delivery</span>
+                    <span class="payment-option__desc">Pay at doorstep</span>
+                  </span>
+                </label>
+              </div>
+              <p class="field-error" id="error-paymentMethod" aria-live="polite"></p>
+            </fieldset>
+          </div>
+
+          <div class="checkout-payable-bar">
+            <span class="checkout-payable-bar__label">
+              <svg class="checkout-payable-bar__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+              <span>Total Payable Amount</span>
+            </span>
+            <strong id="checkout-payable-amount">&#8377;0</strong>
+          </div>
+        </div>
+
+        <div class="modal__footer">
+          <button
+            type="button"
+            id="cancel-checkout-btn"
+            class="btn btn--secondary"
+            data-action="close-modal"
+            data-modal-target="checkout-modal"
+          >
+            Cancel
+          </button>
+          <button type="submit" id="submit-order-btn" class="btn btn--primary">
+            Submit Order
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER DETAILS MODAL ==================== -->
+  <div
+    class="modal-overlay"
+    id="order-details-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="order-details-title"
+    hidden
+  >
+    <div class="modal modal--lg">
+      <div class="modal__header">
+        <div>
+          <div class="order-modal__title-row">
+            <h2 class="modal__title" id="order-details-title">
+              Order <span id="modal-order-id"></span>
+            </h2>
+            <span class="badge badge--success" id="modal-order-status">Confirmed</span>
+          </div>
+          <p class="modal__subtitle" id="modal-order-date"></p>
+        </div>
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Close order details modal"
+          data-action="close-modal"
+          data-modal-target="order-details-modal"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal__body order-details-body">
+        <section class="order-details-section" aria-labelledby="order-customer-heading">
+          <h3 class="order-details-heading" id="order-customer-heading">Customer &amp; Delivery Info</h3>
+          <dl class="details-grid" id="modal-order-customer"></dl>
+        </section>
+
+        <section class="order-details-section" aria-labelledby="order-items-heading">
+          <h3 class="order-details-heading" id="order-items-heading">Items Ordered</h3>
+          <ul class="order-items-list" id="modal-order-items"></ul>
+        </section>
+
+        <section class="order-details-section" aria-labelledby="order-billing-heading">
+          <h3 class="order-details-heading" id="order-billing-heading">Billing Breakdown</h3>
+          <dl class="billing-summary" id="modal-order-billing"></dl>
+        </section>
+      </div>
+
+      <div class="modal__footer">
+        <button
+          type="button"
+          class="btn btn--primary"
+          data-action="close-modal"
+          data-modal-target="order-details-modal"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
+  <div
+    class="modal-overlay"
+    id="confirm-modal"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="confirm-modal-title"
+    aria-describedby="confirm-modal-message"
+    hidden
+  >
+    <div class="modal modal--sm">
+      <div class="modal__header">
+        <h2 class="modal__title" id="confirm-modal-title">Confirm Action</h2>
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Close confirmation dialog"
+          data-action="cancel-confirm"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal__body">
+        <div class="confirm-dialog">
+          <div class="confirm-dialog__icon confirm-dialog__icon--danger" id="confirm-modal-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <p class="confirm-message" id="confirm-modal-message">
+            Are you sure you want to proceed with this action?
+          </p>
+        </div>
+      </div>
+
+      <div class="modal__footer">
+        <button
+          type="button"
+          id="confirm-cancel-btn"
+          class="btn btn--secondary"
+          data-action="cancel-confirm"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          id="confirm-accept-btn"
+          class="btn btn--danger"
+          data-action="accept-confirm"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATIONS ==================== -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
